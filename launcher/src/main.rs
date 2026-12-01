@@ -34,6 +34,7 @@ async fn main() -> Result<()> {
 
     let cfg = Config::from_env()?;
     let mut mods: Vec<String> = Vec::new();
+    let mut server_mods: Vec<String> = Vec::new();
 
     keys::ensure_keys_dir()?;
 
@@ -169,9 +170,13 @@ async fn main() -> Result<()> {
         if local_dir.exists() {
             mods.extend(local_mods::mods(&local_dir)?);
         }
+        let servermods_dir = Path::new(SERVER_ROOT).join("servermods");
+        if servermods_dir.exists() {
+            server_mods.extend(local_mods::mods(&servermods_dir)?);
+        }
     }
 
-    launch::run(&cfg, mods, process_start, authed_at, resolved_at).await
+    launch::run(&cfg, mods, server_mods, process_start, authed_at, resolved_at).await
 }
 
 /// Raise the process's open-file limit toward its hard ceiling. With up to

@@ -7,7 +7,6 @@ use anyhow::{Context, Result};
 use regex::Regex;
 
 use crate::config::Config;
-use crate::local_mods;
 
 const SERVER_ROOT: &str = "/arma3/server";
 const TMP_CONFIG: &str = "/tmp/arma3.cfg";
@@ -80,6 +79,7 @@ fn parse_config_values(data: &str) -> HashMap<String, String> {
 pub async fn run(
     cfg: &Config,
     mods: Vec<String>,
+    server_mods: Vec<String>,
     process_start: std::time::Instant,
     authed_at: std::time::Instant,
     resolved_at: std::time::Instant,
@@ -224,11 +224,7 @@ pub async fn run(
         " -port={port} -name=\"{arma_profile}\" -profiles=\"{SERVER_ROOT}/configs/profiles\" -cfg=\"{SERVER_ROOT}/configs/{network_config}\""
     ));
 
-    let servermods_dir = Path::new("servermods");
-    if servermods_dir.exists() {
-        let server_mods = local_mods::mods(servermods_dir)?;
-        launch.push_str(&mod_param("serverMod", &server_mods));
-    }
+    launch.push_str(&mod_param("serverMod", &server_mods));
 
     tracing::info!("LAUNCHING ARMA SERVER WITH {launch}");
     let status = sh_command(&launch)
